@@ -20,6 +20,7 @@ export const auth = betterAuth({
       // Enable fetching additional user info from Cognito's userinfo endpoint
       getUserInfo: async (token) => {
         // Fetch user info from Cognito using the access token
+        console.log("Fetching user info with token");
         const userInfoResponse = await fetch(
           `https://${process.env.COGNITO_DOMAIN}/oauth2/userInfo`,
           {
@@ -34,10 +35,12 @@ export const auth = betterAuth({
         }
 
         const userInfo = await userInfoResponse.json();
+        console.log("User Info:", userInfo);
 
         return {
           user: {
             id: userInfo.sub,
+            username: userInfo.username,
             name: userInfo.name,
             email: userInfo.email,
             emailVerified: userInfo.email_verified || false,
