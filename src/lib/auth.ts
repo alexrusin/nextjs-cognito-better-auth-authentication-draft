@@ -9,6 +9,14 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
+  user: {
+    additionalFields: {
+      sub: {
+        type: "string",
+        required: true,
+      },
+    },
+  },
   socialProviders: {
     cognito: {
       clientId: process.env.COGNITO_CLIENT_ID as string,
@@ -20,7 +28,6 @@ export const auth = betterAuth({
       // Enable fetching additional user info from Cognito's userinfo endpoint
       getUserInfo: async (token) => {
         // Fetch user info from Cognito using the access token
-        console.log("Fetching user info with token");
         const userInfoResponse = await fetch(
           `https://${process.env.COGNITO_DOMAIN}/oauth2/userInfo`,
           {
@@ -35,16 +42,14 @@ export const auth = betterAuth({
         }
 
         const userInfo = await userInfoResponse.json();
-        console.log("User Info:", userInfo);
 
         return {
           user: {
             id: userInfo.sub,
-            username: userInfo.username,
+            sub: userInfo.sub,
             name: userInfo.name,
             email: userInfo.email,
             emailVerified: userInfo.email_verified || false,
-            image: userInfo.picture,
           },
           data: userInfo,
         };

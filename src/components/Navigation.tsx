@@ -10,7 +10,6 @@ export default function Navigation() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { data: sessionData } = authClient.useSession();
-  console.log("Session Data:", sessionData);
 
   // Close dropdown when clicking outside
   useEffect(() => {
