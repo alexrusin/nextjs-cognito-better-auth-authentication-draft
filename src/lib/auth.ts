@@ -1,0 +1,51 @@
+import { betterAuth } from "better-auth";
+import { MongoClient } from "mongodb";
+import { mongodbAdapter } from "better-auth/adapters/mongodb";
+
+const client = new MongoClient(process.env.MONGODB_URI!);
+const db = client.db();
+
+export const auth = betterAuth({
+  database: mongodbAdapter(db, {
+    client,
+  }),
+  socialProviders: {
+    cognito: {
+      clientId: process.env.COGNITO_CLIENT_ID as string,
+      clientSecret: process.env.COGNITO_CLIENT_SECRET as string,
+      domain: process.env.COGNITO_DOMAIN as string,
+      region: process.env.COGNITO_REGION as string,
+      userPoolId: process.env.COGNITO_USERPOOL_ID as string,
+      scope: ["email", "openid", "profile", "aws.cognito.signin.user.admin"],
+      // Enable fetching additional user info from Cognito's userinfo endpoint
+      getUserInfo: async (token) => {
+        // Fetch user info from Cognito using the access token
+        const userInfoResponse = await fetch(
+          `https://${process.env.COGNITO_DOMAIN}/oauth2/userInfo`,
+          {
+            headers: {
+              Authorization: `Bearer ${token.accessToken}`,
+            },
+          },
+        );
+
+        if (!userInfoResponse.ok) {
+          throw new Error("Failed to fetch user info from Cognito");
+        }
+
+        const userInfo = await userInfoResponse.json();
+
+        return {
+          user: {
+            id: userInfo.sub,
+            name: userInfo.name,
+            email: userInfo.email,
+            emailVerified: userInfo.email_verified || false,
+            image: userInfo.picture,
+          },
+          data: userInfo,
+        };
+      },
+    },
+  },
+});
