@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { ITask } from "@/models/Task";
 import {
-  updateTask,
-  deleteTask,
-  toggleTaskCompletion,
-} from "@/lib/task-client";
+  updateTaskAction,
+  deleteTaskAction,
+  toggleTaskCompletionAction,
+} from "@/lib/task-actions";
 
 interface TaskListProps {
   tasks: (ITask & { _id: string })[];
@@ -61,13 +61,12 @@ export default function TaskList({
   const handleEditSubmit = async (taskId: string) => {
     setIsLoading(taskId);
     try {
-      const updated = await updateTask(
+      const updated = await updateTaskAction(
         taskId,
         {
           name: editFormData.name,
           description: editFormData.description,
           dueDate: editFormData.dueDate,
-          completed: undefined,
         },
         userId,
       );
@@ -85,7 +84,7 @@ export default function TaskList({
     const taskId = (task as unknown as Record<string, string>)._id;
     setIsLoading(taskId);
     try {
-      const updated = await toggleTaskCompletion(
+      const updated = await toggleTaskCompletionAction(
         taskId,
         task.completed,
         userId,
@@ -103,7 +102,7 @@ export default function TaskList({
 
     setIsLoading(taskId);
     try {
-      await deleteTask(taskId, userId);
+      await deleteTaskAction(taskId, userId);
       onTaskDeleted(taskId);
     } catch (error) {
       console.error("Failed to delete task:", error);

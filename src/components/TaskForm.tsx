@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TaskInput, createTask } from "@/lib/task-client";
+import { createTaskAction } from "@/lib/task-actions";
 import { ITask } from "@/models/Task";
 
 interface TaskFormProps {
@@ -15,7 +15,7 @@ export default function TaskForm({
   onTaskCreated,
   onClose,
 }: TaskFormProps) {
-  const [formData, setFormData] = useState<TaskInput>({
+  const [formData, setFormData] = useState({
     name: "",
     description: "",
     dueDate: "",
@@ -40,7 +40,7 @@ export default function TaskForm({
     setError(null);
 
     try {
-      const newTask = await createTask(formData, userId);
+      const newTask = await createTaskAction(formData, userId);
       onTaskCreated(newTask);
       setFormData({ name: "", description: "", dueDate: "" });
       onClose?.();
