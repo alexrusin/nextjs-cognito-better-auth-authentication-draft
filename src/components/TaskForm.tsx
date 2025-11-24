@@ -5,16 +5,11 @@ import { createTaskAction } from "@/lib/task-actions";
 import { ITask } from "@/models/Task";
 
 interface TaskFormProps {
-  userId: string;
   onTaskCreated: (task: ITask) => void;
   onClose?: () => void;
 }
 
-export default function TaskForm({
-  userId,
-  onTaskCreated,
-  onClose,
-}: TaskFormProps) {
+export default function TaskForm({ onTaskCreated, onClose }: TaskFormProps) {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -40,7 +35,7 @@ export default function TaskForm({
     setError(null);
 
     try {
-      const newTask = await createTaskAction(formData, userId);
+      const newTask = await createTaskAction(formData);
       onTaskCreated(newTask);
       setFormData({ name: "", description: "", dueDate: "" });
       onClose?.();

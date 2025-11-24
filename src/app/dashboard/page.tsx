@@ -6,7 +6,6 @@ import { getTasksAction } from "@/lib/task-actions";
 import { ITask } from "@/models/Task";
 
 export default async function Dashboard() {
-  // Get session on the server
   const headersList = await headers();
   const session = await auth.api.getSession({
     headers: headersList,
@@ -18,7 +17,6 @@ export default async function Dashboard() {
 
   const userId = session.user.id;
 
-  // Fetch tasks to calculate stats
   let tasks: ITask[] = [];
   try {
     tasks = await getTasksAction(userId);

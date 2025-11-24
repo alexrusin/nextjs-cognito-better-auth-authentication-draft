@@ -18,7 +18,6 @@ export default async function Tasks() {
   }
 
   const user = session.user;
-  const userId = user.id;
 
   let tasks: (ITask & { _id: string })[] = [];
   try {
@@ -49,7 +48,7 @@ export default async function Tasks() {
             </Link>
           </div>
 
-          <TasksContent initialTasks={tasks} userId={userId} />
+          <TasksContent initialTasks={tasks} user={user} />
         </div>
       </main>
     </div>

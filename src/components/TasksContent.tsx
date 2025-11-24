@@ -4,15 +4,16 @@ import { useState } from "react";
 import TaskForm from "@/components/TaskForm";
 import TaskList from "@/components/TaskList";
 import { ITask } from "@/models/Task";
+import { can } from "@/lib/utils";
 
 interface TasksContentProps {
   initialTasks: (ITask & { _id: string })[];
-  userId: string;
+  user: User;
 }
 
 export default function TasksContent({
   initialTasks,
-  userId,
+  user,
 }: TasksContentProps) {
   const [tasks, setTasks] = useState<(ITask & { _id: string })[]>(initialTasks);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -46,14 +47,16 @@ export default function TasksContent({
 
   return (
     <>
-      <div className="flex gap-4">
-        <button
-          onClick={() => setIsFormOpen(!isFormOpen)}
-          className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-        >
-          {isFormOpen ? "Close Form" : "Add New Task"}
-        </button>
-      </div>
+      {can(user, "create_task") && (
+        <div className="flex gap-4">
+          <button
+            onClick={() => setIsFormOpen(!isFormOpen)}
+            className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+          >
+            {isFormOpen ? "Close Form" : "Add New Task"}
+          </button>
+        </div>
+      )}
 
       {isFormOpen && (
         <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 p-6">
@@ -61,7 +64,6 @@ export default function TasksContent({
             Create New Task
           </h2>
           <TaskForm
-            userId={userId}
             onTaskCreated={handleTaskCreated}
             onClose={() => setIsFormOpen(false)}
           />
@@ -74,7 +76,7 @@ export default function TasksContent({
         </h2>
         <TaskList
           tasks={tasks}
-          userId={userId}
+          userId={user.id}
           onTaskUpdated={handleTaskUpdated}
           onTaskDeleted={handleTaskDeleted}
         />

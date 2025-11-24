@@ -3,6 +3,10 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Task from "@/models/Task";
 import { ITask } from "@/models/Task";
+import { headers } from "next/headers";
+import { auth } from "./auth";
+import { verifySession } from "./dal";
+import { can } from "./utils";
 
 /**
  * Get all tasks for the authenticated user
@@ -29,20 +33,18 @@ export async function getTasksAction(userId: string): Promise<ITask[]> {
 /**
  * Create a new task
  */
-export async function createTaskAction(
-  taskData: {
-    name: string;
-    description?: string;
-    dueDate?: string;
-  },
-  userId: string,
-): Promise<ITask> {
+export async function createTaskAction(taskData: {
+  name: string;
+  description?: string;
+  dueDate?: string;
+}): Promise<ITask> {
   try {
-    await connectToDatabase();
-
-    if (!userId) {
-      throw new Error("User ID is required");
+    const { user } = await verifySession();
+    if (!can(user, "create_task")) {
+      throw new Error("Unauthorized");
     }
+
+    await connectToDatabase();
 
     const { name, description, dueDate } = taskData;
 
@@ -54,7 +56,7 @@ export async function createTaskAction(
       name: name.trim(),
       description: description?.trim() || undefined,
       dueDate: dueDate || undefined,
-      createdBy: userId,
+      createdBy: user.id,
       completed: false,
     });
 
