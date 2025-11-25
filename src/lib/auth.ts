@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import jwt from "jsonwebtoken";
 
 const client = new MongoClient(process.env.MONGODB_URI!);
 const db = client.db();
@@ -9,6 +10,11 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
+  account: {
+    accountLinking: {
+      allowDifferentEmails: true,
+    },
+  },
   user: {
     additionalFields: {
       sub: {
@@ -16,6 +22,9 @@ export const auth = betterAuth({
         required: true,
       },
       role: {
+        type: "string",
+      },
+      permissions: {
         type: "string",
       },
     },
@@ -44,6 +53,11 @@ export const auth = betterAuth({
           throw new Error("Failed to fetch user info from Cognito");
         }
 
+        const decoded = jwt.decode(token.accessToken as string) as Record<
+          string,
+          string | number
+        >;
+
         const userInfo = await userInfoResponse.json();
 
         return {
@@ -54,6 +68,7 @@ export const auth = betterAuth({
             email: userInfo.email,
             emailVerified: userInfo.email_verified || false,
             role: userInfo["custom:role"] || "user",
+            permissions: decoded?.scope || "",
           },
           data: userInfo,
         };
