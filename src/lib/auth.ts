@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import jwt from "jsonwebtoken";
+import { username } from "better-auth/plugins";
 
 const client = new MongoClient(process.env.MONGODB_URI!);
 const db = client.db();
@@ -10,14 +11,13 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
-  account: {
-    accountLinking: {
-      allowDifferentEmails: true,
-    },
-  },
   user: {
     additionalFields: {
       sub: {
+        type: "string",
+        required: true,
+      },
+      username: {
         type: "string",
         required: true,
       },
@@ -25,6 +25,9 @@ export const auth = betterAuth({
         type: "string",
       },
       permissions: {
+        type: "string",
+      },
+      identities: {
         type: "string",
       },
     },
@@ -35,7 +38,7 @@ export const auth = betterAuth({
       clientSecret: process.env.COGNITO_CLIENT_SECRET as string,
       domain: process.env.COGNITO_DOMAIN as string,
       region: process.env.COGNITO_REGION as string,
-      userPoolId: process.env.COGNITO_USERPOOL_ID as string,
+      userPoolId: process.env.COGNITO_USER_POOL_ID as string,
       scope: ["email", "openid", "profile", "aws.cognito.signin.user.admin"],
       // Enable fetching additional user info from Cognito's userinfo endpoint
       getUserInfo: async (token) => {
@@ -59,16 +62,19 @@ export const auth = betterAuth({
         >;
 
         const userInfo = await userInfoResponse.json();
+        console.log("user info", userInfo);
 
         return {
           user: {
             id: userInfo.sub,
             sub: userInfo.sub,
+            username: userInfo.username || "",
             name: userInfo.name,
             email: userInfo.email,
-            emailVerified: userInfo.email_verified || false,
+            emailVerified: userInfo.email_verified === "true" || false,
             role: userInfo["custom:role"] || "user",
             permissions: decoded?.scope || "",
+            identities: userInfo.identities || "",
           },
           data: userInfo,
         };

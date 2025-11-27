@@ -73,7 +73,7 @@ COGNITO_CLIENT_ID=your_cognito_client_id
 COGNITO_CLIENT_SECRET=your_cognito_client_secret
 COGNITO_DOMAIN=your_cognito_domain
 COGNITO_REGION=us-east-1
-COGNITO_USERPOOL_ID=us-east-1_xxxxxxx
+COGNITO_USER_POOL_ID=us-east-1_xxxxxxx
 
 # Application URL (for OAuth redirects)
 NEXT_PUBLIC_APP_URL=http://localhost:3000
