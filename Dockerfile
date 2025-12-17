@@ -1,8 +1,8 @@
 # Build stage
 FROM node:22-alpine AS build
 
-ARG APP_VERSION
-ENV APP_VERSION=$APP_VERSION
+ARG NEXT_PUBLIC_APP_URL
+ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 
 WORKDIR /app
 
@@ -44,10 +44,6 @@ USER nextjs
 
 # Set environment variable for Next.js
 ENV NODE_ENV=production
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
 
 # Use dumb-init to run the Next.js application
 ENTRYPOINT ["dumb-init", "--"]
