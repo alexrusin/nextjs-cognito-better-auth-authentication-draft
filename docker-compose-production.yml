@@ -1,0 +1,74 @@
+version: "3.8"
+
+services:
+  app:
+    image: nextjs-better-auth-cognito-app:latest
+    container_name: nextjs_better_auth_cognito_app_prod
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL}
+      - MONGODB_URI=${MONGODB_URI}
+      - COGNITO_CLIENT_ID=${COGNITO_CLIENT_ID}
+      - COGNITO_CLIENT_SECRET=${COGNITO_CLIENT_SECRET}
+      - COGNITO_DOMAIN=${COGNITO_DOMAIN}
+      - COGNITO_REGION=${COGNITO_REGION}
+      - COGNITO_USER_POOL_ID=${COGNITO_USER_POOL_ID}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - prod_network
+    healthcheck:
+      test: curl -f http://localhost:3000 || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: awslogs
+      options:
+        awslogs-group: /aws/ec2/nextjs-better-auth-cognito-app
+        awslogs-region: ${AWS_REGION:-us-west-2}
+        awslogs-stream-prefix: app
+
+  mongodb:
+    image: mongo:7.0
+    container_name: nextjs_better_auth_cognito_mongodb_prod
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGODB_ROOT_USERNAME:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: task_manager
+    volumes:
+      - mongodb_data_prod:/data/db
+      - mongodb_config_prod:/data/configdb
+    networks:
+      - prod_network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: awslogs
+      options:
+        awslogs-group: /aws/ec2/nextjs-better-auth-cognito-mongodb
+        awslogs-region: ${AWS_REGION:-us-west-2}
+        awslogs-stream-prefix: mongodb
+
+volumes:
+  mongodb_data_prod:
+    driver: local
+  mongodb_config_prod:
+    driver: local
+
+networks:
+  prod_network:
+    driver: bridge
