@@ -1,21 +1,10 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import Navigation from "@/components/Navigation";
 import SettingsForm from "@/components/SettingsForm";
-import { auth } from "@/lib/auth";
+import { verifySession } from "@/lib/dal";
 
 export default async function Settings() {
-  const headersList = await headers();
-  const session = await auth.api.getSession({
-    headers: headersList,
-  });
-
-  if (!session) {
-    redirect("/");
-  }
-
-  const user = session.user;
+  const { user } = await verifySession();
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black">

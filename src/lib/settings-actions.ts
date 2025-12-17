@@ -10,6 +10,7 @@ import {
 } from "@aws-sdk/client-cognito-identity-provider";
 import { headers } from "next/headers";
 import { MongoClient, ObjectId } from "mongodb";
+import { verifySession } from "./dal";
 
 const client = new CognitoIdentityProviderClient({
   region: process.env.COGNITO_REGION,
@@ -21,12 +22,9 @@ export async function updateProfileAction(data: {
 }): Promise<{ success: boolean; message: string }> {
   let mongoClient: MongoClient | null = null;
   try {
-    const headersList = await headers();
-    const session = await auth.api.getSession({
-      headers: headersList,
-    });
+    const { user } = await verifySession();
 
-    if (!session) {
+    if (!user) {
       throw new Error("Unauthorized");
     }
 
@@ -41,8 +39,6 @@ export async function updateProfileAction(data: {
     if (userAttributes.length === 0) {
       throw new Error("No data to update");
     }
-
-    const user = session.user;
 
     const command = new AdminUpdateUserAttributesCommand({
       UserPoolId: process.env.COGNITO_USER_POOL_ID || "",
@@ -92,11 +88,9 @@ export async function confirmEmailAction(code: string): Promise<{
   let mongoClient: MongoClient | null = null;
   try {
     const headersList = await headers();
-    const session = await auth.api.getSession({
-      headers: headersList,
-    });
+    const { user } = await verifySession();
 
-    if (!session) {
+    if (!user) {
       throw new Error("Unauthorized");
     }
 
@@ -121,7 +115,7 @@ export async function confirmEmailAction(code: string): Promise<{
     const db = mongoClient.db();
 
     await db.collection("user").updateOne(
-      { _id: new ObjectId(session.user.id) },
+      { _id: new ObjectId(user.id) },
       {
         $set: {
           emailVerified: true,
@@ -147,13 +141,10 @@ export async function resendVerificationEmailAction(): Promise<{
   message: string;
 }> {
   try {
-    // Get session
     const headersList = await headers();
-    const session = await auth.api.getSession({
-      headers: headersList,
-    });
+    const { user } = await verifySession();
 
-    if (!session) {
+    if (!user) {
       throw new Error("Unauthorized");
     }
 
@@ -186,20 +177,15 @@ export async function updatePasswordAction(data: {
   password: string;
 }): Promise<{ success: boolean; message: string }> {
   try {
-    const headersList = await headers();
-    const session = await auth.api.getSession({
-      headers: headersList,
-    });
+    const { user } = await verifySession();
 
-    if (!session) {
+    if (!user) {
       throw new Error("Unauthorized");
     }
 
     if (!data.password || data.password.length < 8) {
       throw new Error("Password must be at least 8 characters long");
     }
-
-    const user = session.user;
 
     const command = new AdminSetUserPasswordCommand({
       UserPoolId: process.env.COGNITO_USER_POOL_ID || "",

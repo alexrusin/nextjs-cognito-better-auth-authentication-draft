@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { User } from "better-auth";
 import {
   updateProfileAction,
   resendVerificationEmailAction,
@@ -10,16 +9,8 @@ import {
 } from "@/lib/settings-actions";
 import { authClient } from "@/lib/auth-client";
 
-interface ExtendedUser extends User {
-  sub?: string;
-  username?: string;
-  role?: string;
-  permissions?: string;
-  identities?: string | null;
-}
-
 interface SettingsFormProps {
-  user: ExtendedUser;
+  user: User;
 }
 
 export default function SettingsForm({ user }: SettingsFormProps) {
